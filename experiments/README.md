@@ -7,7 +7,7 @@
 | 檔案 | 用途 |
 | --- | --- |
 | `generate.py` | 生成測試資料（固定種子），輸出到 `data/` |
-| `method_a_original.py` | 方法 A：直接從 `../GAwithTabu.ipynb` 讀出原版程式執行，只加時間上限 |
+| `method_a_original.py` | 方法 A：直接從 `../workshop/GAwithTabu.ipynb` 讀出原版程式執行，只加時間上限 |
 | `methods.py` | 方法 B（呼叫 `../improved/ga_tabu_route.py`）、C、D、E |
 | `validate_d.py` | 在小資料上確認方法 D 的模型解出的值等於方法 C 的最佳解 |
 | `run_one.py` | 跑一個設定，接著用 `../improved/check_schedule.py` 檢查排程 |

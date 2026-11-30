@@ -19,7 +19,7 @@ import numpy as np
 import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SRC = os.path.join(HERE, "..", "data.xlsx")
+SRC = os.path.join(HERE, "..", "workshop", "data.xlsx")
 OUT = os.path.join(HERE, "data")
 
 xf = pd.read_excel(SRC, sheet_name="XFER_TIME")

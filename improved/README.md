@@ -5,15 +5,15 @@
 | 檔案 | 用途 |
 | --- | --- |
 | `ga_tabu_route.py` | 路徑式 GA + 禁忌搜尋（主要程式） |
-| `run1.py` | 跑一次：`python run1.py ../data.xlsx 10 0`（資料、每台批數、種子） |
+| `run1.py` | 跑一次：`python run1.py ../workshop/data.xlsx 10 0`（資料、每台批數、種子） |
 | `bench3.py` | 多組設定、多個種子，結果寫成 JSON，並自動呼叫檢查程式 |
 | `check_schedule.py` | 獨立檢查排程 Excel：只讀原始資料，不用排程器的程式碼 |
 | `exact_ortools_scip.py` | 精確解：列舉組合 + OR-Tools 整數規劃（SCIP）。只適用每台 4 批以內 |
 | `greedy_restricted_ortools.py` | 診斷：取送順序固定用原版最近鄰規則時，最好能到多少 |
 
-需要：`pip install numpy pandas openpyxl ortools`。在這個資料夾裡執行，資料用上一層的 `../data.xlsx`，結果寫到 `out/`。
+需要：`pip install numpy pandas openpyxl ortools`。在這個資料夾裡執行，資料用 `../workshop/data.xlsx`，結果寫到 `out/`。
 
-原版程式在上一層：`GAwithTabu.ipynb`（GA + 禁忌搜尋）、`GA.ipynb`（同一套程式拿掉禁忌搜尋）、`Compare.ipynb`（data2.xlsx 的比較）。
+原版程式在 `../workshop/`：`GAwithTabu.ipynb`（GA + 禁忌搜尋）、`GA.ipynb`（同一套程式拿掉禁忌搜尋）、`Compare.ipynb`（data2.xlsx 的比較）。
 
 ## 做法
 

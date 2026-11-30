@@ -1,0 +1,6 @@
+numpy
+pandas
+openpyxl
+ortools
+matplotlib
+joblib

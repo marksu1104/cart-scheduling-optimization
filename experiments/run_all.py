@@ -23,7 +23,7 @@ WORKERS = 4
 
 
 def datasets():
-    yield 40, os.path.join(HERE, "..", "data.xlsx")
+    yield 40, os.path.join(HERE, "..", "workshop", "data.xlsx")
     for n in (40, 80, 160):
         for s in (1, 2, 3):
             yield n, os.path.join(HERE, "data", f"gen_n{n}_s{s}.xlsx")

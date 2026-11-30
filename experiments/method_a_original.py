@@ -1,6 +1,6 @@
 """方法 A：原版 GAwithTabu。
 
-做法：直接從 ../GAwithTabu.ipynb 讀出第一個程式格（GaTabuScheduler 類別）的原始碼並執行，
+做法：直接從 ../workshop/GAwithTabu.ipynb 讀出第一個程式格（GaTabuScheduler 類別）的原始碼並執行，
 參數照 notebook 的設定（族群 1000、最多 1000 代、精英 50、突變率 0.4、錦標賽 10、
 連續 50 代沒改善就停、禁忌搜尋 50 次迭代、期限 10、每 5 代一次、rep 5、連續 40 次沒改善就停）。
 
@@ -20,7 +20,7 @@ import os
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-NB = os.path.join(HERE, "..", "GAwithTabu.ipynb")
+NB = os.path.join(HERE, "..", "workshop", "GAwithTabu.ipynb")
 
 
 def load_class():

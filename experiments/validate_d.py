@@ -14,7 +14,7 @@ import methods
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.makedirs(os.path.join(HERE, "data", "small"), exist_ok=True)
 os.makedirs(os.path.join(HERE, "out", "small"), exist_ok=True)
-x = pd.ExcelFile(os.path.join(HERE, "..", "data.xlsx"))
+x = pd.ExcelFile(os.path.join(HERE, "..", "workshop", "data.xlsx"))
 cart, wip, xf = (pd.read_excel(x, s) for s in ("CART", "WIP", "XFER_TIME"))
 rows = []
 for k in (6, 8, 10, 12):
