@@ -1,4 +1,4 @@
-"""方法 B 到 E 的實作。每個函式都回傳結果字典，並把排程寫成和原版相同格式的 Excel，
+"""方法 B 到 F 的實作。每個函式都回傳結果字典，並把排程寫成和原版相同格式的 Excel，
 之後一律交給 improved/check_schedule.py 重新計算與檢查。
 
 B. 路徑式 GA–TS：直接呼叫 improved/ga_tabu_route.py 的 RouteGaTabu，只設定時間上限。
@@ -34,6 +34,10 @@ E. OR-Tools 路徑求解器（pickup and delivery）：
    注意 OR-Tools 的軟上限是「每超過 1 單位時間罰 10000」，不是「每違反一次罰 10000」；
    超過 1 單位以上時懲罰比題目大。所有結果最後都用題目的成本重新計算。
    第一個解用 PARALLEL_CHEAPEST_INSERTION，之後用 GUIDED_LOCAL_SEARCH 改善到時間上限。
+
+F. 和 E 相同，只把 Q-time 改成硬限制：送達時間不得超過 Q_w，不必在搜尋時處理遲到罰分。
+   報廢一批要 10000，比這裡任何排程的總距離都大，所以不報廢的解一定比較好，硬限制不會排除最佳解。
+   只有找不到「全部準時」的解時才會沒有結果。
 """
 import itertools
 import math
@@ -290,8 +294,8 @@ def run_d(data, cap, limit, out_xlsx):
     return info
 
 
-# ---------------------------------------------------------------- E
-def run_e(data, cap, limit, out_xlsx):
+# ---------------------------------------------------------------- E、F
+def run_e(data, cap, limit, out_xlsx, hard=False):
     from ortools.constraint_solver import pywrapcp, routing_enums_pb2
     I = Instance(data)
     n, m = I.n, I.m
@@ -315,7 +319,10 @@ def run_e(data, cap, limit, out_xlsx):
         rt.AddPickupAndDelivery(p, d)
         rt.solver().Add(rt.VehicleVar(p) == rt.VehicleVar(d))
         rt.solver().Add(tdim.CumulVar(p) <= tdim.CumulVar(d))
-        tdim.SetCumulVarSoftUpperBound(d, int(I.q[w]), PENALTY)
+        if hard:                                          # 方法 F
+            tdim.CumulVar(d).SetMax(int(I.q[w]))
+        else:
+            tdim.SetCumulVarSoftUpperBound(d, int(I.q[w]), PENALTY)
     prm = pywrapcp.DefaultRoutingSearchParameters()
     prm.first_solution_strategy = routing_enums_pb2.FirstSolutionStrategy.PARALLEL_CHEAPEST_INSERTION
     prm.local_search_metaheuristic = routing_enums_pb2.LocalSearchMetaheuristic.GUIDED_LOCAL_SEARCH

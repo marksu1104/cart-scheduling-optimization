@@ -2,7 +2,7 @@
 
 每個解都另外呼叫 improved/check_schedule.py 重新計算報廢數與距離；
 check_ok 記錄檢查是否通過，check_fitness 是檢查程式算出的適應值（表格一律用這個值）。
-用法：python run_one.py 方法(A/B/C/D/E) 資料 容量 種子 時間上限秒數 結果檔.jsonl
+用法：python run_one.py 方法(A/B/C/D/E/F) 資料 容量 種子 時間上限秒數 結果檔.jsonl
 """
 import json
 import os
@@ -35,8 +35,8 @@ def main():
                 r = methods.run_c(data, cap, limit, out)
             elif method == "D":
                 r = methods.run_d(data, cap, limit, out)
-            elif method == "E":
-                r = methods.run_e(data, cap, limit, out)
+            elif method in "EF":
+                r = methods.run_e(data, cap, limit, out, hard=method == "F")
         rec.update(r)
     except Exception as e:
         rec.update(status="ERROR", note=f"{type(e).__name__}: {e}")

@@ -2,7 +2,7 @@
 
 Pickup-and-delivery scheduling for wafer carts, from the TSMC Smart Manufacturing Workshop (2025).
 This repo has the original workshop code, an improved route-based GA + tabu search, exact
-solutions with OR-Tools, and a scale experiment comparing five methods.
+solutions with OR-Tools, and a scale experiment comparing six methods.
 
 ## The problem
 
@@ -35,18 +35,24 @@ route that add the least cost.
 
 ## Scale experiment
 
-Generated data with 40, 80 and 160 lots and 2 to 20 lots per cart, five methods, same time limit
-(`experiments/`):
+Generated data with 40, 80 and 160 lots and 2 to 20 lots per cart (`experiments/`). Every method had
+1, 2 or 5 minutes for 40, 80 or 160 lots, except enumeration + SCIP, which had 30 minutes. OR-Tools
+routing was run with two ways of modelling the Q-time, and the better result is used. Medians over
+three data sets:
 
-| Setting | Improved GA + tabu (median) | OR-Tools routing | Enumerate + SCIP |
+| Setting | Improved GA + tabu | OR-Tools routing (better of two) | Enumerate + SCIP |
 | --- | --- | --- | --- |
-| 80 lots, 4 per cart | **941** | 1,026 | no feasible solution (1.67 million variables, 30-min limit) |
-| 160 lots, 10 per cart | **1,124** | 1,347 | not run (2.4 × 10¹⁵ variables) |
+| 80 lots, 4 per cart | **971** | 1,033 | no feasible solution (1.67 million variables) |
+| 160 lots, 10 per cart | **1,153** | 1,215 | not run (2.4 × 10¹⁵ variables) |
 
 - With 2 lots per cart, enumeration + SCIP proves the optimum in a few seconds, so a solver is the
   right tool there.
-- With 4 or more lots per cart, the improved GA + tabu had the best median solution in every setting.
-- Compared at the same running time, it beat OR-Tools routing in 198 of 200 runs.
+- With 4 or more lots per cart, the improved GA + tabu had the best median within the time limit in
+  every setting. For 40 lots and 4 per cart, enumeration + SCIP is still better if it gets
+  about 3 minutes: it proves the optimum (median 559, against 564).
+- Compared at the same running time, the GA beat OR-Tools routing in 191 of 200 runs.
+- With only a quarter of the time, OR-Tools was better in most settings with 4 or more lots per cart,
+  because the GA first has to build its starting population.
 
 ## Repository layout
 
@@ -54,7 +60,7 @@ Generated data with 40, 80 and 160 lots and 2 to 20 lots per cart, five methods,
 | --- | --- |
 | [`workshop/`](workshop) | Original workshop notebooks, kept as they were. `GAwithTabu.ipynb` is the final version; `GA.ipynb` is the same code without tabu search; `GA1`, `GA2`, `GA+TS` are earlier drafts; `LP.ipynb` is an early CPLEX model with no saved results; `Compare.ipynb` runs `data2.xlsx`. `outputs/` holds the schedules and plot they produced. |
 | [`improved/`](improved) | Route-based GA + tabu search (`ga_tabu_route.py`), exact solution by enumeration + OR-Tools/SCIP, the independent schedule checker, and the nearest-neighbor diagnosis. [Notes (Chinese)](improved/README.md) |
-| [`experiments/`](experiments) | Data generator, methods A–E, all logs, per-run schedules, results table and figures. [Notes (Chinese)](experiments/README.md) |
+| [`experiments/`](experiments) | Data generator, methods A–F, all logs, per-run schedules, results table and figures. [Notes (Chinese)](experiments/README.md) |
 
 Note: `workshop/data2.xlsx` is the 40 lots copied twice, not 80 independent lots. The scale
 experiment uses newly generated data instead.
