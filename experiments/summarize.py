@@ -46,7 +46,7 @@ df[[c for c in cols if c in df]].sort_values(["n", "data", "cap", "method", "see
     os.path.join(HERE, "results.csv"), index=False, encoding="utf-8-sig")
 
 NAME = {"A": "A 原版 GA–TS", "B": "B 路徑式 GA–TS", "C": "C 列舉 + SCIP", "D": "D 路徑 IP（SCIP）", "E": "E OR-Tools（軟上限）", "F": "F OR-Tools（硬限制）",
-        "G": "G 列舉 + 欄生成"}
+        "G": "G 列舉 + 欄生成", "H": "H 路線庫法"}
 
 
 def cell(g):
@@ -74,7 +74,7 @@ for n in (40, 80, 160):
     if sub.empty:
         continue
     lines += [f"## n = {n}（{n // 2} 台推車，時間上限 {int(sub[sub.method == 'B'].limit.max()) if (sub.method == 'B').any() else '-'} 秒）", ""]
-    ms = [m for m in "ABCDEFG" if (sub.method == m).any()]
+    ms = [m for m in "ABCDEFGH" if (sub.method == m).any()]
     lines.append("| 資料 | 容量 | 參考值 | " + " | ".join(NAME[m] for m in ms) + " |")
     lines.append("|" + " --- |" * (3 + len(ms)))
     for (d, cap), g in sub.groupby(["data", "cap"]):
@@ -160,7 +160,7 @@ for fam in ("Noto Sans CJK TC", "Noto Sans CJK JP", "WenQuanYi Zen Hei"):
         break
 from matplotlib.ticker import FuncFormatter
 STYLE = {"B": ("#257de0", "o"), "A": ("#f47230", "s"), "E": ("#00b894", "^"), "D": ("#6a4ce2", "D"), "C": ("#191919", "*"), "F": ("#c2185b", "v"),
-         "G": ("#191919", "P")}
+         "G": ("#191919", "P"), "H": ("#8a5a00", None)}
 YMAX = 60
 for n in (40, 80, 160):
     d = f"gen_n{n}_s1"
@@ -177,7 +177,7 @@ for n in (40, 80, 160):
         r = ref[(d, cap)][0]
         gap = lambda v: (v - r) / r * 100
         out = []
-        for m in "BEF":
+        for m in "BEFH":
             for k, (_, x) in enumerate(g[g.method == m].iterrows()):
                 h = x.history if isinstance(x.history, list) else []
                 if not h:
@@ -214,7 +214,7 @@ for n in (40, 80, 160):
         for hh, ll in zip(*ax.get_legend_handles_labels()):
             if ll not in ls:
                 hs.append(hh); ls.append(ll)
-    fig.legend(hs, ls, loc="upper center", ncol=7, frameon=False, bbox_to_anchor=(0.5, 1.03))
+    fig.legend(hs, ls, loc="upper center", ncol=8, frameon=False, bbox_to_anchor=(0.5, 1.03))
     fig.suptitle(f"{d}（{n} 批、{n // 2} 台推車）：執行過程中的目前最好解，虛線為時間上限 {LIM:.0f} 秒", y=1.1, fontsize=12)
     fig.tight_layout()
     fig.savefig(os.path.join(HERE, "figures", f"time_quality_n{n}.png"), dpi=150, bbox_inches="tight")
