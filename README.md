@@ -2,7 +2,7 @@
 
 Pickup-and-delivery scheduling for wafer carts, from the TSMC Smart Manufacturing Workshop (2025).
 This repo has the original workshop code, an improved route-based GA + tabu search, exact
-solutions with OR-Tools, and a scale experiment comparing six methods.
+solutions, and a scale experiment comparing seven methods.
 
 ## The problem
 
@@ -35,24 +35,27 @@ route that add the least cost.
 
 ## Scale experiment
 
-Generated data with 40, 80 and 160 lots and 2 to 20 lots per cart (`experiments/`). Every method had
-1, 2 or 5 minutes for 40, 80 or 160 lots, except enumeration + SCIP, which had 30 minutes. OR-Tools
-routing was run with two ways of modelling the Q-time, and the better result is used. Medians over
-three data sets:
+Generated data with 40, 80 and 160 lots and 2 to 20 lots per cart (`experiments/`). The heuristics had
+1, 2 or 5 minutes for 40, 80 or 160 lots; the exact methods had up to 30 minutes. OR-Tools routing was
+run with two ways of modelling the Q-time, and the better result is used. Medians over three data sets:
 
-| Setting | Improved GA + tabu | OR-Tools routing (better of two) | Enumerate + SCIP |
+| Setting | Column generation (exact) | Improved GA + tabu | OR-Tools routing |
 | --- | --- | --- | --- |
-| 80 lots, 4 per cart | **971** | 1,033 | no feasible solution (1.67 million variables) |
-| 160 lots, 10 per cart | **1,153** | 1,215 | not run (2.4 × 10¹⁵ variables) |
+| 80 lots, 4 per cart | **970**, all three proven optimal in 3–61 s | 971 | 1,033 |
+| 160 lots, 4 per cart | **1,727**, one proven, two within 0.5% of the bound | 1,806 | 1,917 |
+| 160 lots, 10 per cart | too large (2.4 × 10¹⁵ combinations) | **1,153** | 1,215 |
 
-- With 2 lots per cart, enumeration + SCIP proves the optimum in a few seconds, so a solver is the
-  right tool there.
-- With 4 or more lots per cart, the improved GA + tabu had the best median within the time limit in
-  every setting. For 40 lots and 4 per cart, enumeration + SCIP is still better if it gets
-  about 3 minutes: it proves the optimum (median 559, against 564).
-- Compared at the same running time, the GA beat OR-Tools routing in 191 of 200 runs.
-- With only a quarter of the time, OR-Tools was better in most settings with 4 or more lots per cart,
-  because the GA first has to build its starting population.
+- **Up to 4 lots per cart, use the exact method** (`experiments/method_g_colgen.py`). Giving every
+  combination of lots to SCIP found no feasible solution for 80 lots (1.67 million variables). Column
+  generation, reduced-cost fixing and cutting planes first prove that almost all combinations cannot be part
+  of a better solution. For 40 and 80 lots, the solver then only sees a few thousand of them or fewer.
+- The exact results show how good the GA is with 4 lots per cart: its median is 0% above them for 40 lots,
+  0.7% for 80, and about 4% for 160.
+- **With 10 or more lots per cart, use the GA + tabu.** It had the best median in every setting. No optimum is
+  known there, so its real distance from the optimum is unknown.
+- Compared at the same running time, the GA beat OR-Tools routing in 191 of 200 runs. With only a quarter of
+  the time, OR-Tools was better in most settings with 4 or more lots per cart, because the GA first has to
+  build its starting population.
 
 ## Repository layout
 
@@ -60,7 +63,7 @@ three data sets:
 | --- | --- |
 | [`workshop/`](workshop) | Original workshop notebooks, kept as they were. `GAwithTabu.ipynb` is the final version; `GA.ipynb` is the same code without tabu search; `GA1`, `GA2`, `GA+TS` are earlier drafts; `LP.ipynb` is an early CPLEX model with no saved results; `Compare.ipynb` runs `data2.xlsx`. `outputs/` holds the schedules and plot they produced. |
 | [`improved/`](improved) | Route-based GA + tabu search (`ga_tabu_route.py`), exact solution by enumeration + OR-Tools/SCIP, the independent schedule checker, and the nearest-neighbor diagnosis. [Notes (Chinese)](improved/README.md) |
-| [`experiments/`](experiments) | Data generator, methods A–F, all logs, per-run schedules, results table and figures. [Notes (Chinese)](experiments/README.md) |
+| [`experiments/`](experiments) | Data generator, methods A–G, all logs, per-run schedules, results table and figures. [Notes (Chinese)](experiments/README.md) |
 
 Note: `workshop/data2.xlsx` is the 40 lots copied twice, not 80 independent lots. The scale
 experiment uses newly generated data instead.

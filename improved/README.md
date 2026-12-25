@@ -56,6 +56,8 @@
 
 OR-Tools 的 CP-SAT 在每台 4 批的模型跑 600 秒只找到 569（下界 309），所以精確解用 SCIP。
 
+更快的精確法在 `../experiments/method_g_colgen.py`（欄生成）：40 批、每台 4 批不到 1 秒，80 批也能在約一分鐘內證明最佳。
+
 ## 注意：data2.xlsx 不是真正的 80 批
 
 data2.xlsx 的 WIP 工作表是 data.xlsx 的 40 批複製兩份（W41–W80 與 W01–W40 完全相同），

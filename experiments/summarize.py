@@ -1,9 +1,9 @@
 """整理結果：logs/results.jsonl → results.csv、results.md（Markdown 表）、figures/time_quality_n{n}.png。
 
 - 適應值一律用 check_schedule.py 重新算出的值（check_fitness）；檢查沒通過的解不計入。
-- 參考值：C 證明最佳時用 C 的最佳解（標「最佳」）；否則用所有方法、所有種子中最好的解（標「已知最佳」）。
+- 參考值：C 或 G 證明最佳時用該最佳解（標「最佳」）；否則用所有方法、所有種子中最好的解（標「已知最佳」）。
 - 差距 = (適應值 − 參考值) / 參考值。
-- A、B 每個設定 5 個種子，回報最好、中位數、最差；C、D、E、F 沒有隨機性，只跑一次。
+- A、B 每個設定 5 個種子，回報最好、中位數、最差；C 到 G 沒有隨機性，只跑一次。
 - E、F 是同一個求解器的兩種 Q-time 設定，和 B 比較時取兩者較好的解。
 用法：python summarize.py
 """
@@ -30,7 +30,7 @@ df["sec"] = df["seconds"].fillna(df["wall_sec"])
 # 參考值
 ref = {}
 for (d, cap), g in df.groupby(["data", "cap"]):
-    c = g[(g.method == "C") & (g.status == "OPTIMAL") & g.ok]
+    c = g[g.method.isin(["C", "G"]) & (g.status == "OPTIMAL") & g.ok]
     if len(c):
         ref[(d, cap)] = (float(c.fit.iloc[0]), "最佳")
     elif g.fit.notna().any():
@@ -45,13 +45,14 @@ cols = ["n", "data", "cap", "method", "seed", "limit", "status", "fit", "rejecti
 df[[c for c in cols if c in df]].sort_values(["n", "data", "cap", "method", "seed"]).to_csv(
     os.path.join(HERE, "results.csv"), index=False, encoding="utf-8-sig")
 
-NAME = {"A": "A 原版 GA–TS", "B": "B 路徑式 GA–TS", "C": "C 列舉 + SCIP", "D": "D 路徑 IP（SCIP）", "E": "E OR-Tools（軟上限）", "F": "F OR-Tools（硬限制）"}
+NAME = {"A": "A 原版 GA–TS", "B": "B 路徑式 GA–TS", "C": "C 列舉 + SCIP", "D": "D 路徑 IP（SCIP）", "E": "E OR-Tools（軟上限）", "F": "F OR-Tools（硬限制）",
+        "G": "G 列舉 + 欄生成"}
 
 
 def cell(g):
     """一個 (資料, 容量, 方法) 的文字：A/B 為 最好 / 中位數 / 最差。"""
     f = g.fit.dropna()
-    if g.method.iloc[0] == "C" and g.status.iloc[0] == "SKIPPED":
+    if g.status.iloc[0] == "SKIPPED":
         return f"未執行（{int(g.variables.iloc[0]):.2e} 個變數）"
     if not len(f):
         st = g.status.iloc[0] if "status" in g and isinstance(g.status.iloc[0], str) else "無解"
@@ -59,21 +60,21 @@ def cell(g):
     if len(f) == 1:
         s = f"{int(f.iloc[0])}"
         b = g.bound.iloc[0] if "bound" in g else np.nan
-        if g.method.iloc[0] in "CD" and pd.notna(b):
+        if g.method.iloc[0] in "CDG" and pd.notna(b):
             s += f"（下界 {b:.0f}）" if g.status.iloc[0] != "OPTIMAL" else "（最佳）"
         return s
     return f"{int(f.min())} / {int(f.median())} / {int(f.max())}"
 
 
 lines = ["# 實驗結果", "",
-         "A、B：5 個種子的「最好 / 中位數 / 最差」；C、D、E、F：只跑一次（沒有隨機性）。"
+         "A、B：5 個種子的「最好 / 中位數 / 最差」；C 到 G：只跑一次（沒有隨機性）。"
          "數字是適應值（報廢數 × 10000 + 總距離），全部由 improved/check_schedule.py 重新計算。", ""]
 for n in (40, 80, 160):
     sub = df[df.n == n]
     if sub.empty:
         continue
     lines += [f"## n = {n}（{n // 2} 台推車，時間上限 {int(sub[sub.method == 'B'].limit.max()) if (sub.method == 'B').any() else '-'} 秒）", ""]
-    ms = [m for m in "ABCDEF" if (sub.method == m).any()]
+    ms = [m for m in "ABCDEFG" if (sub.method == m).any()]
     lines.append("| 資料 | 容量 | 參考值 | " + " | ".join(NAME[m] for m in ms) + " |")
     lines.append("|" + " --- |" * (3 + len(ms)))
     for (d, cap), g in sub.groupby(["data", "cap"]):
@@ -158,7 +159,8 @@ for fam in ("Noto Sans CJK TC", "Noto Sans CJK JP", "WenQuanYi Zen Hei"):
         plt.rcParams["axes.unicode_minus"] = False
         break
 from matplotlib.ticker import FuncFormatter
-STYLE = {"B": ("#257de0", "o"), "A": ("#f47230", "s"), "E": ("#00b894", "^"), "D": ("#6a4ce2", "D"), "C": ("#191919", "*"), "F": ("#c2185b", "v")}
+STYLE = {"B": ("#257de0", "o"), "A": ("#f47230", "s"), "E": ("#00b894", "^"), "D": ("#6a4ce2", "D"), "C": ("#191919", "*"), "F": ("#c2185b", "v"),
+         "G": ("#191919", "P")}
 YMAX = 60
 for n in (40, 80, 160):
     d = f"gen_n{n}_s1"
@@ -187,12 +189,12 @@ for n in (40, 80, 160):
             last = g[g.method == m]
             if len(last) and (last.gap_pct > YMAX).any():
                 out.append(f"{m} 最終 {last.gap_pct.max():,.0f}%")
-        for m in "ACD":
+        for m in "ACDG":
             h = g[g.method == m]
             if h.empty:
                 continue
             col, mk = STYLE[m]
-            ax.scatter(h.sec, h.gap_pct.clip(upper=YMAX), s=70 if m == "C" else 34, c=col, marker=mk,
+            ax.scatter(h.sec, h.gap_pct.clip(upper=YMAX), s=70 if m in "CG" else 34, c=col, marker=mk,
                        label=NAME[m], edgecolors="white", linewidths=1.0, zorder=3, clip_on=False)
             if (h.gap_pct > YMAX).any():
                 out.append(f"{m} {h.gap_pct.min():,.0f}%" + (f"～{h.gap_pct.max():,.0f}%" if len(h) > 1 else ""))
@@ -212,7 +214,7 @@ for n in (40, 80, 160):
         for hh, ll in zip(*ax.get_legend_handles_labels()):
             if ll not in ls:
                 hs.append(hh); ls.append(ll)
-    fig.legend(hs, ls, loc="upper center", ncol=6, frameon=False, bbox_to_anchor=(0.5, 1.03))
+    fig.legend(hs, ls, loc="upper center", ncol=7, frameon=False, bbox_to_anchor=(0.5, 1.03))
     fig.suptitle(f"{d}（{n} 批、{n // 2} 台推車）：執行過程中的目前最好解，虛線為時間上限 {LIM:.0f} 秒", y=1.1, fontsize=12)
     fig.tight_layout()
     fig.savefig(os.path.join(HERE, "figures", f"time_quality_n{n}.png"), dpi=150, bbox_inches="tight")

@@ -4,6 +4,7 @@
 - A（原版）、B（路徑式 GA–TS）：每個設定 5 個種子（0 到 4），上限 T(n)
   （B 有自己的提前停止規則，多數設定在上限前就結束）
 - C（列舉 + SCIP）：組合數不超過 300 萬才執行，SCIP 上限 1800 秒；其餘只記錄規模估計
+- G（列舉 + 欄生成）：組合數不超過 3000 萬才執行，全部步驟合計上限 1800 秒
 - D（路徑整數規劃，SCIP）、E 與 F（OR-Tools 路徑求解器）：上限 T(n)。三者沒有隨機種子
   （同樣的輸入每次走同樣的搜尋），所以各跑一次
 已經在結果檔裡的設定會跳過，可以中斷後重跑。
@@ -36,7 +37,7 @@ def jobs(methods):
                 if m in "AB":
                     for seed in range(5):
                         yield m, path, cap, seed, LIMIT[n]
-                elif m == "C":
+                elif m in "CG":
                     yield m, path, cap, 0, 1800
                 else:
                     yield m, path, cap, 0, LIMIT[n]
@@ -61,7 +62,7 @@ def run(job):
 
 
 if __name__ == "__main__":
-    methods = sys.argv[1] if len(sys.argv) > 1 else "ABCDEF"
+    methods = sys.argv[1] if len(sys.argv) > 1 else "ABCDEFG"
     finished = done()
     todo = [j for j in jobs(methods)
             if (j[0], os.path.splitext(os.path.basename(j[1]))[0], j[2], j[3]) not in finished]
